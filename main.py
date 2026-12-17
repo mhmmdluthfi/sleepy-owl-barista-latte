@@ -296,11 +296,11 @@ def draw_owl(cv):
     cv.ellipse(246, 462, 34, 20, BLUSH, alpha=0.75)
     cv.ellipse(452, 462, 34, 20, BLUSH, alpha=0.75)
 
-    # eyes: big amber, pupils drifting down-right toward the mug
+    # eyes: big amber, pupils glancing down-right at the crooked heart
     for ex in (288, 408):
         outlined_ellipse(cv, ex, 398, 44, 48, AMBER, 5)
-        cv.dot(ex + 10, 412, 19, INK)
-        cv.dot(ex + 17, 404, 6, CREAM)
+        cv.dot(ex + 17, 418, 19, INK)
+        cv.dot(ex + 24, 410, 6, CREAM)
     # left eyelid: half-shut, drooping low with lashes
     lid = [(240, 398), (246, 352), (288, 338), (330, 352), (336, 398),
            (316, 424), (288, 430), (260, 424)]
@@ -383,22 +383,33 @@ def draw_pitcher_and_pour(cv):
 
 
 def crooked_heart_pts(cx, cy, scale):
-    """A heart gone hilariously wrong: one huge lobe, one tiny, tilted."""
+    """A heart gone hilariously wrong, but still unmistakably a heart.
+
+    The left lobe is much bigger than the right, the centre notch is
+    deepened so both lobes read clearly, the whole heart tilts, and
+    the bottom point leans off to one side like it is dripping away.
+    """
     pts = []
-    tilt = math.radians(-17)
-    for i in range(90):
-        t = 2 * math.pi * i / 90
+    tilt = math.radians(-11)
+    for i in range(120):
+        t = 2 * math.pi * i / 120
         x = 16 * math.sin(t) ** 3
         y = (13 * math.cos(t) - 5 * math.cos(2 * t)
              - 2 * math.cos(3 * t) - math.cos(4 * t))
         x /= 17.0
         y = -y / 17.0
-        # the comedy: stretch the left lobe, squash the right to a nub
-        x = x * 1.55 if x < 0 else x * 0.42
-        y = y + 0.16 * x            # shear, so it leans drunkenly
+        # deepen the notch between the lobes so the heart reads at once
+        if y < -0.15 and abs(x) < 0.30:
+            y += 0.16 * (1.0 - abs(x) / 0.30)
+        # the comedy: a grand left lobe, a much smaller right lobe
+        x = x * 1.30 if x < 0 else x * 0.72
+        # the bottom point slumps sideways, away from the big lobe
+        if y > 0.15:
+            x += 0.30 * (y - 0.15)
+        y = y + 0.10 * x            # shear, so it leans drunkenly
         rx = x * math.cos(tilt) - y * math.sin(tilt)
         ry = x * math.sin(tilt) + y * math.cos(tilt)
-        pts.append((cx + rx * scale, cy + ry * scale * 0.50))  # latte plane
+        pts.append((cx + rx * scale, cy + ry * scale * 0.58))  # latte plane
     return pts
 
 
@@ -429,16 +440,18 @@ def draw_mug(cv):
     cv.ellipse(708, 612, 186, 54, LATTE_DARK)
     cv.ellipse(708, 612, 172, 48, LATTE)
 
-    # THE crooked heart: cream, huge, unmistakably lopsided
-    heart = crooked_heart_pts(716, 614, 118)
-    cv.poly(scaled(heart, 716, 614, 1.07), LATTE_DARK)
+    # THE crooked heart: cream, huge, two clear lobes, point slumped right
+    heart = crooked_heart_pts(702, 610, 106)
+    cv.poly(scaled(heart, 702, 610, 1.06), LATTE_DARK)
     cv.poly(heart, FOAM)
-    # a failed extra blob where the tiny lobe gave up, plus a drip
-    cv.ellipse(828, 588, 26, 13, FOAM)
-    cv.ellipse(852, 606, 12, 7, FOAM)
-    cv.bezier((640, 648), (628, 664), (624, 674), (628, 686), 6, FOAM)
+    # a failed extra blob where the small lobe gave up, plus a drip
+    # escaping from the leaning bottom point, over the mug's rim
+    cv.ellipse(802, 590, 24, 12, FOAM)
+    cv.ellipse(834, 608, 12, 7, FOAM)
+    cv.bezier((746, 662), (756, 674), (760, 682), (758, 692), 5, FOAM)
+    cv.dot(758, 696, 6, FOAM)
     # foam sparkles celebrating the masterpiece
-    for sx, sy, r in ((586, 584, 13), (846, 640, 11), (700, 566, 9)):
+    for sx, sy, r in ((548, 578, 13), (846, 640, 11), (700, 566, 9)):
         cv.poly([(sx, sy - r), (sx + r * 0.32, sy - r * 0.32),
                  (sx + r, sy), (sx + r * 0.32, sy + r * 0.32),
                  (sx, sy + r), (sx - r * 0.32, sy + r * 0.32),
